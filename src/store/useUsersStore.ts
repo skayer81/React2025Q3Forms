@@ -1,14 +1,14 @@
 import { create } from 'zustand';
 
 export interface UserData {
-  id: string;
   name: string;
   age: number;
   email: string;
+  password: string;
   gender: string;
-  profilePicture: string | null;
+  picture: File;
   country: string;
-  createdAt: Date;
+  // createdAt: Date;
 }
 
 interface UserStore {
@@ -16,7 +16,7 @@ interface UserStore {
   addUser: (user: UserData) => void;
 }
 
-export const useUserStore = create<UserStore>()((set) => ({
+export const useUsersStore = create<UserStore>()((set) => ({
   user: null,
   addUser: (newUser: UserData) => set(() => ({ user: newUser })),
 }));
