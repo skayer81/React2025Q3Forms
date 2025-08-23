@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ControlledForm } from '../ControlledForm/ControlledForm';
 import { UnControlledForm } from '../UncontrolledForm/UncontrolledForm';
+import { UserCard } from '../UserCard/UserCard';
 
 export default function App() {
   const [isControlledFormOpen, setIsControlledFormOpen] = useState(false);
@@ -27,6 +28,7 @@ export default function App() {
           <UnControlledForm onClose={() => setIsUncontrolledFormOpen(false)} />,
           document.body
         )}
+      <UserCard />
     </>
   );
 }

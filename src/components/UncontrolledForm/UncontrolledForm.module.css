@@ -68,10 +68,18 @@
   font-weight: 600;
 }
 
-.strength.very-weak { color: #dc3545; }
-.strength.weak { color: #fd7e14; }
-.strength.medium { color: #ffc107; }
-.strength.strong { color: #28a745; }
+.strength.very-weak {
+  color: #dc3545;
+}
+.strength.weak {
+  color: #fd7e14;
+}
+.strength.medium {
+  color: #ffc107;
+}
+.strength.strong {
+  color: #28a745;
+}
 
 .submitButton {
   padding: 1rem 2rem;
