@@ -49,7 +49,9 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
 
     const formData = new FormData(formRef.current);
 
-    const validationResult = await validateFormData(formData);
+    const validationResult = await validateFormData(formData, {
+      schemaType: 'uncontrolled',
+    });
 
     if (!validationResult.isValid) {
       setErrors(validationResult.errors || {});

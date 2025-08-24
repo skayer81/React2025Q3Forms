@@ -1,7 +1,19 @@
-import { validationSchema } from './validationSchema';
+import { uncontrolledSchema, controlledSchema } from './validationSchema';
 
-export const validateFormData = async (formData: FormData) => {
+export interface ValidateFormDataOptions {
+  schemaType: 'uncontrolled' | 'controlled';
+}
+
+export const validateFormData = async (
+  formData: FormData,
+  options: ValidateFormDataOptions
+) => {
   const formObject: Record<string, string | boolean | File> = {};
+
+  const schema =
+    options.schemaType === 'uncontrolled'
+      ? uncontrolledSchema
+      : controlledSchema;
 
   for (const [key, value] of formData.entries()) {
     formObject[key] = value;
@@ -12,7 +24,7 @@ export const validateFormData = async (formData: FormData) => {
   }
 
   try {
-    const validatedData = await validationSchema.validate(formObject, {
+    const validatedData = await schema.validate(formObject, {
       abortEarly: false,
     });
 

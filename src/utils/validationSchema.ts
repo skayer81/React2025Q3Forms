@@ -3,7 +3,7 @@ import * as yup from 'yup';
 const passwordRegex =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/;
 
-export const validationSchema = yup.object({
+const baseSchema = yup.object({
   name: yup
     .string()
     .required('Name is required')
@@ -53,22 +53,50 @@ export const validationSchema = yup.object({
     .required('Please select your country')
     .min(1, 'Please select your country'),
 
-  picture: yup
-    .mixed()
-    .test('required', 'Profile picture is required', (value) => {
-      return value !== null && value !== undefined && value !== '';
-    })
-    .test('fileType', 'Only JPEG and PNG images are allowed', (value) => {
-      if (!value || !(value instanceof File)) return false;
-      return ['image/jpeg', 'image/png', 'image/jpg'].includes(value.type);
-    })
-    .test('fileSize', 'File size must be less than 2MB', (value) => {
-      if (!value || !(value instanceof File)) return false;
-      return value.size <= 2 * 1024 * 1024;
-    }),
-
   acceptTerms: yup
     .boolean()
     .required('You must accept the Terms and Conditions')
     .oneOf([true], 'You must accept the Terms and Conditions'),
+});
+
+const fileValidation = yup
+  .mixed()
+  .required('Profile picture is required')
+  .test('file-required', 'Profile picture is required', (value) => {
+    return value !== null && value !== undefined;
+  })
+  .test('file-type', 'Only JPEG and PNG images are allowed', (value) => {
+    if (!value) return false;
+    return (
+      value instanceof File &&
+      ['image/jpeg', 'image/png', 'image/jpg'].includes(value.type)
+    );
+  })
+  .test('file-size', 'File size must be less than 2MB', (value) => {
+    return value instanceof File && value.size <= 2 * 1024 * 1024;
+  });
+
+const fileListValidation = yup
+  .mixed<FileList>()
+  .required('Profile picture is required')
+  .test('filelist-required', 'Profile picture is required', (value) => {
+    return value && value.length > 0;
+  })
+  .test('filelist-type', 'Only JPEG and PNG images are allowed', (value) => {
+    return (
+      value &&
+      value.length > 0 &&
+      ['image/jpeg', 'image/png', 'image/jpg'].includes(value[0]?.type)
+    );
+  })
+  .test('filelist-size', 'File size must be less than 2MB', (value) => {
+    return value && value.length > 0 && value[0]?.size <= 2 * 1024 * 1024;
+  });
+
+export const uncontrolledSchema = baseSchema.shape({
+  picture: fileValidation,
+});
+
+export const controlledSchema = baseSchema.shape({
+  picture: fileListValidation,
 });
