@@ -92,6 +92,7 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
         onSubmit={onSubmit}
         className={styles.form}
         noValidate
+        autoComplete="on"
       >
         <div className={styles.formGroup}>
           <label htmlFor="name" className={styles.label}>
@@ -131,6 +132,7 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
             id="password"
             name="password"
             className={styles.input}
+            autoComplete="new-password"
           />
           {getError('password')}
         </div>
@@ -144,6 +146,7 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
             id="confirmPassword"
             name="confirmPassword"
             className={styles.input}
+            autoComplete="new-password"
           />
           {getError('confirmPassword')}
         </div>
@@ -153,11 +156,21 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
             <legend className={styles.label}>Gender</legend>
             <div className={styles.radioGroup}>
               <label>
-                <input type="radio" name="gender" value="male" />
+                <input
+                  type="radio"
+                  name="gender"
+                  value="male"
+                  autoComplete="sex"
+                />
                 Male
               </label>
               <label>
-                <input type="radio" name="gender" value="female" />
+                <input
+                  type="radio"
+                  name="gender"
+                  value="female"
+                  autoComplete="sex"
+                />
                 Female
               </label>
             </div>
@@ -169,7 +182,12 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
           <label htmlFor="country" className={styles.label}>
             Country
           </label>
-          <select id="country" name="country" className={styles.select}>
+          <select
+            id="country"
+            name="country"
+            className={styles.select}
+            autoComplete="country"
+          >
             <option value="">Select country</option>
             {countries.map((country) => (
               <option key={country} value={country}>

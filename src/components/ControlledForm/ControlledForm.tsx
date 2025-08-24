@@ -90,7 +90,11 @@ export const ControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
   return (
     <>
       <h2>React Hook Form</h2>
-      <form onSubmit={handleSubmit(onSubmit, onError)} className={styles.form}>
+      <form
+        onSubmit={handleSubmit(onSubmit, onError)}
+        className={styles.form}
+        autoComplete="on"
+      >
         <div className={styles.formGroup}>
           <label htmlFor="name" className={styles.label}>
             Name
