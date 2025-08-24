@@ -1,12 +1,14 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import styles from './UncontrolledForm.module.css';
 import { UserData, useUsersStore } from '../../store/useUsersStore';
+import { validateFormData } from '../../utils/validateFormData';
 
 const getStringValue = (formData: FormData, key: string): string => {
   const value = formData.get(key);
   if (typeof value !== 'string') {
-    throw new Error(`
-        Expected string for key "${key}", but got ${typeof value}`);
+    throw new Error(
+      `Expected string for key "${key}", but got ${typeof value}`
+    );
   }
   return value;
 };
@@ -19,28 +21,10 @@ const getFileValue = (formData: FormData, key: string): File => {
   return value;
 };
 
-// const getBooleanValue = (formData: FormData, key: string): boolean => {
-//   const value = formData.get(key);
-//   return value === 'on';
-// };
-
-const convertFormDataToObject = (formData: FormData): UserData => {
-  return {
-    name: getStringValue(formData, 'name'),
-    age: Number(getStringValue(formData, 'age')),
-    email: getStringValue(formData, 'email'),
-    password: getStringValue(formData, 'password'),
-    //confirmPassword: getStringValue(formData, 'confirmPassword'),
-    gender: getStringValue(formData, 'gender'),
-    // terms: getBooleanValue(formData, 'terms'),
-    picture: getFileValue(formData, 'picture'),
-    country: getStringValue(formData, 'country'),
-  };
-};
-
 export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
   const formRef = useRef<HTMLFormElement>(null);
   const addUser = useUsersStore((state) => state.addUser);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const countries = [
     'Germany',
@@ -57,24 +41,45 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
     'Poland',
   ].sort();
 
-  const onSubmit = (e: React.FormEvent) => {
-    //const handleSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (formRef.current === null) throw new Error();
+    setErrors({});
+
+    if (formRef.current === null) return;
+
     const formData = new FormData(formRef.current);
-    console.log(formData);
-    const data = convertFormDataToObject(formData);
-    console.log(data);
-    addUser({
-      name: data.name,
-      age: data.age,
-      email: data.email,
-      password: data.password,
-      gender: data.gender,
-      picture: data.picture,
-      country: data.country,
-    });
-    onClose();
+
+    const validationResult = await validateFormData(formData);
+
+    if (!validationResult.isValid) {
+      setErrors(validationResult.errors || {});
+      return;
+    }
+
+    try {
+      const data: UserData = {
+        name: getStringValue(formData, 'name'),
+        age: Number(getStringValue(formData, 'age')),
+        email: getStringValue(formData, 'email'),
+        password: getStringValue(formData, 'password'),
+        gender: getStringValue(formData, 'gender'),
+        picture: getFileValue(formData, 'picture'),
+        country: getStringValue(formData, 'country'),
+        // terms: getBooleanValue(formData, 'acceptTerms'),
+      };
+
+      console.log('Validated data:', data);
+      addUser(data);
+      onClose();
+    } catch (error) {
+      console.error('Error processing form data:', error);
+    }
+  };
+
+  const getError = (fieldName: string) => {
+    return errors[fieldName] ? (
+      <div className={styles.error}>{errors[fieldName]}</div>
+    ) : null;
   };
 
   return (
@@ -91,6 +96,7 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
             Name
           </label>
           <input type="text" id="name" name="name" className={styles.input} />
+          {getError('name')}
         </div>
 
         <div className={styles.formGroup}>
@@ -98,6 +104,7 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
             Age
           </label>
           <input type="number" id="age" name="age" className={styles.input} />
+          {getError('age')}
         </div>
 
         <div className={styles.formGroup}>
@@ -110,6 +117,7 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
             name="email"
             className={styles.input}
           />
+          {getError('email')}
         </div>
 
         <div className={styles.formGroup}>
@@ -122,6 +130,7 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
             name="password"
             className={styles.input}
           />
+          {getError('password')}
         </div>
 
         <div className={styles.formGroup}>
@@ -134,6 +143,7 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
             name="confirmPassword"
             className={styles.input}
           />
+          {getError('confirmPassword')}
         </div>
 
         <div className={styles.formGroup}>
@@ -150,6 +160,7 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
               </label>
             </div>
           </fieldset>
+          {getError('gender')}
         </div>
 
         <div className={styles.formGroup}>
@@ -164,6 +175,7 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
               </option>
             ))}
           </select>
+          {getError('country')}
         </div>
 
         <div className={styles.formGroup}>
@@ -177,6 +189,7 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
             accept="image/jpeg,image/png,image/jpg"
             className={styles.fileInput}
           />
+          {getError('picture')}
         </div>
 
         <div className={styles.formGroup}>
@@ -184,6 +197,7 @@ export const UnControlledForm = ({ onClose }: { onClose: VoidFunction }) => {
             <input type="checkbox" name="acceptTerms" />I accept Terms and
             Conditions
           </label>
+          {getError('acceptTerms')}
         </div>
 
         <button type="submit" className={styles.submitButton}>
